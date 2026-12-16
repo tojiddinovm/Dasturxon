@@ -4,25 +4,24 @@
     "slug": "silk-road-kitchen",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/dasturxon.png",
     "scheme": "silkroadkitchen",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F6EDE3",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/dasturxon.png"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#F6EDE3",
+        "foregroundImage": "./assets/images/dasturxon-foreground.png",
+        "monochromeImage": "./assets/images/dasturxon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/dasturxon-favicon.png"
     },
     "plugins": [
       "expo-router",

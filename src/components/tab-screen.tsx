@@ -1,57 +1,45 @@
-import { Image } from 'expo-image';
-import { createContext, useContext, useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { createContext, useContext, ReactNode } from 'react';
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { shared, touchSize } from '@/theme';
+import { useApp } from '@/state';
+import { shared } from '@/theme';
+import { Icon } from './icon';
 
 export const OpenMenuContext = createContext(() => {});
 
-export function TabScreen({ title }: { title: string }) {
+type HeaderProps = { title: string; tab?: boolean; right?: ReactNode; onBack?: () => void };
+
+export function Header({ title, tab, right, onBack }: HeaderProps) {
   const openMenu = useContext(OpenMenuContext);
-  const [width, setWidth] = useState(0);
-  const { fontScale } = useWindowDimensions();
-  // Give large headings the full width below the button.
-  const stacked = width > 0 && width - 2 * touchSize - 24 < 192 * fontScale;
+  const { t } = useApp();
+  const router = useRouter();
+
+  function back() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  }
 
   return (
-    <View style={shared.screen}>
-      <View
-        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-        style={[styles.header, stacked && styles.stacked]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Open menu"
-          onPress={openMenu}
-          style={({ pressed }) => [shared.iconButton, pressed && shared.pressed]}>
-          <Image aria-hidden source={require('@/assets/icons/hamburger.svg')} style={shared.icon} />
-        </Pressable>
-        <Text
-          accessibilityRole="header"
-          adjustsFontSizeToFit
-          numberOfLines={1}
-          style={[shared.heading, title === 'Dasturxon' && styles.wordmark, !stacked && styles.centered]}>
-          {title}
-        </Text>
-      </View>
+    <View style={styles.header}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t(tab ? 'open' : 'back')}
+        onPress={tab ? openMenu : onBack ?? back}
+        style={({ pressed }) => [shared.iconButton, pressed && shared.pressed]}>
+        <Icon name={tab ? 'hamburger' : 'back'} size={25} />
+      </Pressable>
+      <Text accessibilityRole="header" style={[shared.heading, styles.title]}>{title}</Text>
+      <View style={shared.iconButton}>{right}</View>
     </View>
   );
 }
 
+export function TabScreen({ title }: { title: string }) {
+  return <Header tab title={title} />;
+}
+
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-  },
-  centered: {
-    flex: 1,
-    marginRight: touchSize,
-  },
-  stacked: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
-  },
-  wordmark: {
-    fontSize: 36,
-  },
+  header: { flexDirection: 'row', alignItems: 'center', padding: 10, minHeight: 78 },
+  title: { flex: 1, fontSize: 26 },
 });

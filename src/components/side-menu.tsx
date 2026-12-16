@@ -17,18 +17,24 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, shared, touchSize } from '@/theme';
 
-const entries = [
-  { label: 'My Bookings', icon: require('@/assets/icons/bookings.svg'), href: '/bookings' },
-  { label: 'Favorites', icon: require('@/assets/icons/heart.svg'), href: null },
-  { label: 'Settings', icon: require('@/assets/icons/settings.svg'), href: null },
-  { label: 'Language', icon: require('@/assets/icons/language.svg'), href: null },
-  { label: 'About', icon: require('@/assets/icons/about.svg'), href: null },
-  { label: 'Help', icon: require('@/assets/icons/help.svg'), href: '/help' },
-  { label: 'Kitchen', icon: require('@/assets/icons/kitchen.svg'), href: null },
-] as const;
+import { useApp } from '@/state';
+import { languages } from '@/strings';
+import { Icon } from './icon';
 
+const entries = [
+  { label: 'home', icon: 'home', href: '/' },
+  { label: 'menu', icon: 'menu', href: '/menu' },
+  { label: 'bookings', icon: 'bookings', href: '/bookings' },
+  { label: 'favorites', icon: 'heart', href: '/favorites' },
+  { label: 'language', icon: 'language', href: '/language' },
+  { label: 'settings', icon: 'settings', href: '/settings' },
+  { label: 'about', icon: 'about', href: '/about' },
+  { label: 'help', icon: 'help', href: '/help' },
+  { label: 'kitchen', icon: 'kitchen', href: '/kitchen' },
+] as const;
 export function SideMenu({ onClose }: { onClose: () => void }) {
   const router = useRouter();
+  const { t, lang } = useApp();
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const panelWidth = Math.min(360, width * 0.84, width - touchSize);
@@ -47,7 +53,7 @@ export function SideMenu({ onClose }: { onClose: () => void }) {
     });
   }
 
-  function close(href: '/bookings' | '/help' | null = null) {
+  function close(href?: typeof entries[number]['href']) {
     // Keep the modal blocking the tabs until the slide and fade finish.
     animate(0).start(({ finished }) => {
       if (!finished) return;
@@ -88,32 +94,30 @@ export function SideMenu({ onClose }: { onClose: () => void }) {
         <View style={[styles.header, panelWidth < 86 + 168 * fontScale && styles.stacked]}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Close menu"
+            accessibilityLabel={t('close')}
             onPress={() => close()}
             style={({ pressed }) => [shared.iconButton, pressed && shared.pressed]}>
             <Image aria-hidden source={require('@/assets/icons/close.svg')} style={shared.icon} />
           </Pressable>
-          <Text
-            accessibilityRole="header"
-            adjustsFontSizeToFit
-            numberOfLines={1}
-            style={[shared.heading, styles.wordmark]}>
-            Dasturxon
-          </Text>
+          <View style={{ alignItems: 'center', flexShrink: 1 }}>
+            <Image source={require('@/assets/images/mark.png')} style={{ width: 64, height: 48 }} />
+            <Text accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1}
+              style={[shared.heading, styles.wordmark]}>Dasturxon</Text>
+          </View>
         </View>
         <ScrollView contentContainerStyle={styles.entries}>
           {entries.map(({ label, icon, href }) => (
             <Pressable
               key={label}
               accessibilityRole="button"
-              accessibilityLabel={label}
-              disabled={!href}
+              accessibilityLabel={t(label)}
               onPress={() => close(href)}
               style={({ pressed }) => [styles.entry, pressed && shared.pressed]}>
-              <Image aria-hidden source={icon} style={shared.icon} />
-              <Text style={[shared.label, styles.entryLabel, !href && styles.disabled]}>
-                {label}
+              <Icon name={icon} color={colors.ink} size={24} />
+              <Text style={[shared.label, styles.entryLabel]}>
+                {t(label)}
               </Text>
+              {label === 'language' && <Text style={[shared.label, styles.language]}>{languages[lang]}</Text>}
             </Pressable>
           ))}
         </ScrollView>
@@ -162,7 +166,8 @@ const styles = StyleSheet.create({
   entryLabel: {
     flex: 1,
   },
-  disabled: {
+  language: {
+    fontSize: 14,
     color: colors.muted,
   },
 });

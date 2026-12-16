@@ -1,133 +1,45 @@
 import { useFonts } from 'expo-font';
-import { Image } from 'expo-image';
-import { usePathname } from 'expo-router';
-import { TabList, TabSlot, Tabs, TabTrigger } from 'expo-router/ui';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { SideMenu } from '@/components/side-menu';
-import { OpenMenuContext } from '@/components/tab-screen';
-import { colors, shared, touchSize } from '@/theme';
+import { AppProvider } from '@/state';
+import { colors, shared } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-const tabs = [
-  {
-    label: 'Home',
-    href: '/',
-    icon: require('@/assets/icons/home.svg'),
-    selectedIcon: require('@/assets/icons/home-selected.svg'),
-  },
-  {
-    label: 'Menu',
-    href: '/menu',
-    icon: require('@/assets/icons/menu.svg'),
-    selectedIcon: require('@/assets/icons/menu-selected.svg'),
-  },
-  {
-    label: 'My Bookings',
-    href: '/bookings',
-    icon: require('@/assets/icons/bookings.svg'),
-    selectedIcon: require('@/assets/icons/bookings-selected.svg'),
-  },
-  {
-    label: 'Help',
-    href: '/help',
-    icon: require('@/assets/icons/help.svg'),
-    selectedIcon: require('@/assets/icons/help-selected.svg'),
-  },
-] as const;
-
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
+  const [loaded, error] = useFonts({
     PlayfairDisplay: require('@/assets/fonts/PlayfairDisplay-Bold.ttf'),
     Inter: require('@/assets/fonts/Inter-Medium.ttf'),
   });
-  const [menuOpen, setMenuOpen] = useState(false);
-  const pathname = usePathname();
-  const [barWidth, setBarWidth] = useState(0);
-  const { fontScale } = useWindowDimensions();
-  const twoRows = barWidth > 0 && barWidth < 310 * fontScale;
-
   useEffect(() => {
-    if (fontsLoaded || fontError) SplashScreen.hide();
-  }, [fontsLoaded, fontError]);
+    if (loaded || error) SplashScreen.hide();
+  }, [loaded, error]);
 
-  if (fontError) throw fontError;
-  if (!fontsLoaded) return null;
-
+  if (!loaded && !error) return null;
   return (
-    <SafeAreaView style={shared.screen}>
+    <GestureHandlerRootView style={styles.canvas}>
       <StatusBar style="dark" />
-      <OpenMenuContext.Provider value={() => setMenuOpen(true)}>
-        <Tabs aria-hidden={menuOpen}>
-          <TabSlot />
-          <TabList
-            accessibilityRole="tablist"
-            onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
-            style={styles.tabBar}>
-            {tabs.map((tab) => {
-              const selected = pathname === tab.href;
-              return (
-                <TabTrigger
-                  key={tab.href}
-                  name={tab.label}
-                  href={tab.href}
-                  accessibilityRole="tab"
-                  accessibilityLabel={tab.label}
-                  aria-selected={selected}
-                  style={[
-                    styles.tab,
-                    twoRows && styles.halfWidth,
-                    twoRows && tab.href === '/bookings' && styles.wide,
-                    twoRows && tab.href === '/help' && styles.narrow,
-                  ]}>
-                  <Image aria-hidden source={selected ? tab.selectedIcon : tab.icon} style={shared.icon} />
-                  <Text style={[shared.label, styles.tabLabel, selected && styles.selected]}>
-                    {tab.label}
-                  </Text>
-                </TabTrigger>
-              );
-            })}
-          </TabList>
-        </Tabs>
-      </OpenMenuContext.Provider>
-      {menuOpen && <SideMenu onClose={() => setMenuOpen(false)} />}
-    </SafeAreaView>
+      <View style={styles.app}>
+        <SafeAreaView style={shared.screen}>
+          <AppProvider>
+            <Stack screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.cream },
+            }} />
+          </AppProvider>
+        </SafeAreaView>
+      </View>
+    </GestureHandlerRootView>
   );
 }
 
 const styles = StyleSheet.create({
-  tabBar: {
-    borderTopWidth: 1,
-    borderTopColor: colors.divider,
-    flexWrap: 'wrap',
-  },
-  tab: {
-    flexGrow: 1,
-    minWidth: touchSize,
-    minHeight: touchSize,
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-    gap: 4,
-  },
-  halfWidth: {
-    width: '50%',
-  },
-  wide: {
-    width: '60%',
-  },
-  narrow: {
-    width: '40%',
-  },
-  tabLabel: {
-    textAlign: 'center',
-  },
-  selected: {
-    color: colors.burgundy,
-  },
+  canvas: { flex: 1, alignItems: 'center', backgroundColor: '#EADBCD' },
+  app: { flex: 1, maxWidth: 600, width: '100%' },
 });

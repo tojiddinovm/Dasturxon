@@ -4,7 +4,9 @@ export const colors = {
   burgundy: '#8B1E22',
   cream: '#F6EDE3',
   ink: '#38251F',
-  muted: '#887870',
+  muted: '#755F52',
+  paper: '#FFF9F3',
+  peach: '#F4DFC9',
   divider: '#E4D3C5',
 };
 
