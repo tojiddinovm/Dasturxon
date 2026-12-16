@@ -1,7 +1,15 @@
 # Dasturxon — Roadmap
 
-This is the plan for Homework 13. All phases are pending. Each phase builds
-on the previous merged work and has a check that can run before the next phase.
+The 16 December 2026 full implementation request approves three consecutive
+phases and their concise feature specs, without intermediate questions or
+reviews. The original 17 sections below remain the historical checklist.
+
+1. [Guest experience](2026-12-16-guest-experience/plan.md) covers 1–6, 16 and media.
+2. [Reservations and kitchen](2026-12-16-reservations/plan.md) covers 7–15.
+3. [Submission](2026-12-16-submission/plan.md) covers 17.
+
+The previous phase 1 placeholders are superseded. Every drawer entry opens a
+working destination. See [validation](../docs/validation/submission.md) for current results.
 
 ## Working agreement
 
