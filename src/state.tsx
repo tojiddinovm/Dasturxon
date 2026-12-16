@@ -1,36 +1,27 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { ActivityIndicator, AppState, Pressable, Text, View } from 'react-native';
 
+import { Booking, BookingError, cancel, canPreorder, confirm, Customer, defaultVisit, Visit } from './booking';
 import type { DishId, OrderItem } from './catalog';
 import { Label, Language, translate } from './strings';
 import { colors, shared } from './theme';
-
-const key = 'dasturxon.v1';
-
-type SavedData = {
-  lang: Language;
-  favorites: DishId[];
-  autoplay: boolean;
-};
-
-const initial: SavedData = { lang: 'en', favorites: [], autoplay: true };
+import { createStore, initial, SavedData } from './storage';
 
 function useStore() {
   const [data, setData] = useState(initial);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<Label>();
   const [items, setItems] = useState<OrderItem[]>([]);
-  const latest = useRef(initial);
-  const writes = useRef(Promise.resolve());
+  const [now, setNow] = useState(Date.now);
+  const [visit, updateVisit] = useState(() => defaultVisit(now));
+  const [table, setTable] = useState<number | null>(null);
+  const [store] = useState(() => createStore(AsyncStorage));
 
   async function load() {
     setError(undefined);
     try {
-      const saved = await AsyncStorage.getItem(key);
-      const value = saved ? { ...initial, ...JSON.parse(saved) } : initial;
-      latest.current = value;
-      setData(value);
+      setData(await store.load());
       setReady(true);
     } catch {
       setError('readError');
@@ -38,18 +29,70 @@ function useStore() {
   }
 
   useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    const timer = setInterval(refresh, 15000);
+    const subscription = AppState.addEventListener('change', refresh);
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+    };
+  }, []);
 
-  // Queue writes so two quick taps cannot overwrite a more recent change.
+  function setVisit(next: Visit) {
+    if (next.date !== visit.date || next.time !== visit.time || next.guests !== visit.guests) {
+      setTable(null);
+    }
+    updateVisit(next);
+  }
+
   function save(change: (current: SavedData) => SavedData) {
-    const write = writes.current.then(async () => {
-      const next = change(latest.current);
-      await AsyncStorage.setItem(key, JSON.stringify(next));
-      latest.current = next;
+    const write = store.save(change).then(next => {
       setData(next);
       setError(undefined);
     });
-    writes.current = write.catch(() => setError('saveError'));
+    write.catch(() => setError('saveError'));
     return write;
+  }
+
+  async function submit(customer: Customer, skip: boolean): Promise<Booking | BookingError | 'saveError'> {
+    if (!table) return 'unavailable';
+    const draft = { ...visit, table, customer, items: skip ? [] : items };
+    let result: Booking | BookingError = 'unavailable';
+    try {
+      await save(current => {
+        result = confirm(draft, current.bookings, Date.now());
+        if (typeof result === 'string') return current;
+        return { ...current, bookings: [...current.bookings, result] };
+      });
+    } catch {
+      return 'saveError';
+    }
+    if (typeof result !== 'string') {
+      setItems([]);
+      setTable(null);
+      updateVisit(defaultVisit(Date.now()));
+    }
+    return result;
+  }
+
+  async function cancelBooking(confirmationNumber: string) {
+    let changed = false;
+    try {
+      await save(current => {
+        const bookings = current.bookings.map(b => {
+          if (b.confirmationNumber !== confirmationNumber) return b;
+          const updated = cancel(b, Date.now());
+          changed = updated !== b;
+          return updated;
+        });
+        return changed ? { ...current, bookings } : current;
+      });
+      setNow(Date.now());
+      return changed;
+    } catch {
+      return false;
+    }
   }
 
   function toggleFavorite(id: DishId) {
@@ -69,7 +112,8 @@ function useStore() {
 
   return {
     ...data, ready, error, load, items, toggleFavorite, setQuantity,
-    foodAllowed: true,
+    now, visit, setVisit, table, setTable, submit, cancelBooking,
+    foodAllowed: !table || canPreorder(visit, now),
     t: (label: Label) => translate(data.lang, label),
     setLang: (lang: Language) => save(current => ({ ...current, lang })),
     setAutoplay: (autoplay: boolean) => save(current => ({ ...current, autoplay })),
