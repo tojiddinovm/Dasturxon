@@ -1,12 +1,13 @@
 {
   "expo": {
-    "name": "silk-road-kitchen",
+    "name": "Dasturxon",
     "slug": "silk-road-kitchen",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "silkroadkitchen",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6EDE3",
     "ios": {
       "icon": "./assets/expo.icon"
     },
@@ -28,9 +29,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#F6EDE3"
         }
       ]
     ],
