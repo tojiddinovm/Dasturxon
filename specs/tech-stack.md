@@ -17,7 +17,7 @@ for data and put calculations in short functions that can be tested separately.
 | Floor plan | A 2.5D restaurant image, tappable overlays, [react-native-gesture-handler](https://docs.expo.dev/versions/latest/sdk/gesture-handler/) and [react-native-reanimated](https://docs.expo.dev/versions/latest/sdk/reanimated/) | Move and zoom the room and tables together and animate their highlights. Both libraries are already in the project. |
 | Languages | Small TypeScript translation dictionaries for English (`en`), Russian (`ru`) and Uzbek (`uz`) | Translate controls, messages, dish names, categories and descriptions without changing stored IDs or prices. |
 
-AsyncStorage is approved for a future implementation phase. It stores data
+AsyncStorage is used by the guest and booking screens. It stores data
 unencrypted, so use fictional names and phone numbers for this demo. Save
 bookings and their items together. Rebuild the kitchen list and availability
 from the saved records instead of storing separate copies. Keep drafts temporary.

@@ -1,6 +1,6 @@
 # Phase 1 — Navigation and brand
 
-**Awaiting approval** · Branch `phase-1/navigation-and-brand`
+**Historical scope, superseded by the approved guest experience** · Branch `phase-1/navigation-and-brand`
 
 Give guests a consistent way to move between Dasturxon's four main screens.
 Keep this phase limited to branding and navigation on Android and iPhone.

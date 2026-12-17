@@ -1,6 +1,6 @@
 # Phase 1 — Requirements
 
-**Awaiting approval** · Navigation and brand
+**Historical scope, superseded by the approved guest experience** · Navigation and brand
 
 ## R1. Brand and layout
 

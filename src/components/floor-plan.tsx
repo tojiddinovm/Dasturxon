@@ -52,8 +52,13 @@ function bounded(offset: number, size: number, scale: number) {
   return clamp(offset, -limit, limit);
 }
 
-export function FloorPlan() {
-  const { lang, t, visit, bookings, table, setTable } = useApp();
+type FloorPlanProps = {
+  table: number | null;
+  onSelect: (number: number) => void;
+};
+
+export function FloorPlan({ table, onSelect }: FloorPlanProps) {
+  const { lang, t, visit, bookings } = useApp();
   const focused = useIsFocused();
   const [width, setWidth] = useState(0);
   const height = width / aspectRatio;
@@ -61,6 +66,9 @@ export function FloorPlan() {
   const scale = useSharedValue(1);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
+  const lastX = useSharedValue(0);
+  const lastY = useSharedValue(0);
+  const pinching = useSharedValue(false);
   const moved = useSharedValue(false);
   const pulse = useSharedValue(1);
 
@@ -70,18 +78,39 @@ export function FloorPlan() {
   }, [focused, pulse]);
   const highlight = useAnimatedStyle(() => ({ opacity: pulse.get() }));
 
+  // Include the first movement, even if a fast mouse drag has only one update.
+  function moveRoom(event: { absoluteX: number; absoluteY: number; numberOfPointers: number }) {
+    'worklet';
+    // After a pinch, start at the remaining finger instead of the old midpoint.
+    if (event.numberOfPointers === 1 && !pinching.get()) {
+      x.set(bounded(x.get() + event.absoluteX - lastX.get(), width, scale.get()));
+      y.set(bounded(y.get() + event.absoluteY - lastY.get(), height, scale.get()));
+    }
+    pinching.set(event.numberOfPointers > 1);
+    lastX.set(event.absoluteX);
+    lastY.set(event.absoluteY);
+  }
+
   const pan = usePanGesture({
     minDistance: 6,
     averageTouches: true,
-    onBegin: () => { moved.set(false); },
-    onActivate: () => { moved.set(true); },
-    onUpdate: event => {
-      x.set(bounded(x.get() + event.changeX, width, scale.get()));
-      y.set(bounded(y.get() + event.changeY, height, scale.get()));
+    onBegin: event => {
+      moved.set(false);
+      pinching.set(false);
+      lastX.set(event.absoluteX);
+      lastY.set(event.absoluteY);
     },
+    onActivate: event => {
+      moved.set(true);
+      moveRoom(event);
+    },
+    onUpdate: moveRoom,
   });
   const pinch = usePinchGesture({
-    onActivate: () => { moved.set(true); },
+    onActivate: () => {
+      pinching.set(true);
+      moved.set(true);
+    },
     onUpdate: event => {
       // Keep the point between the fingers fixed as the image grows.
       const next = clamp(scale.get() * event.scaleChange, 1, maxZoom);
@@ -141,8 +170,8 @@ export function FloorPlan() {
                 <Pressable key={number} accessibilityRole="button"
                   accessibilityLabel={t('table') + ' ' + number + ', ' + seatCount(lang, seats) + ', ' + labels[state][lang]}
                   accessibilityState={{ disabled, selected }} disabled={disabled}
-                  onPress={() => { if (!moved.get()) setTable(number); }}
-                  onAccessibilityTap={() => { if (!disabled) setTable(number); }}
+                  onPress={() => { if (!moved.get()) onSelect(number); }}
+                  onAccessibilityTap={() => { if (!disabled) onSelect(number); }}
                   style={[styles.target, { left: `${left}%`, top: `${top}%` }]}>
                   <Animated.View pointerEvents="none" style={[
                     styles.marker, round && styles.round, number === 4 && styles.long,

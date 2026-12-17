@@ -1,12 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Platform, Pressable, Text, View } from 'react-native';
 
-import { Booking, BookingError, cancel, canPreorder, confirm, Customer, defaultVisit, Visit } from './booking';
+import { Booking, BookingError, cancel, canPreorder, confirm, Customer, defaultVisit, tableState, validVisit, Visit } from './booking';
 import type { DishId, OrderItem } from './catalog';
 import { Label, Language, translate } from './strings';
 import { colors, shared } from './theme';
-import { createStore, initial, SavedData } from './storage';
+import { createStore, initial, SavedData, storageKey } from './storage';
 
 function useStore() {
   const [data, setData] = useState(initial);
@@ -28,7 +28,23 @@ function useStore() {
     }
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+    if (Platform.OS !== 'web') return;
+    // Keep other tabs up to date without replacing their temporary drafts.
+    function refresh(event: StorageEvent) {
+      if (event.key === storageKey || event.key === null) void load();
+    }
+    window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, []);
+
+  useEffect(() => {
+    if (table && (!validVisit(visit, now) || tableState(table, visit, data.bookings) !== 'available')) {
+      setTable(null);
+    }
+  }, [table, visit, data.bookings, now]);
+
   useEffect(() => {
     const refresh = () => setNow(Date.now());
     const timer = setInterval(refresh, 15000);

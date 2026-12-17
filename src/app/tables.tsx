@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { availableTables, formatDate, validVisit } from '@/booking';
@@ -20,15 +20,23 @@ const labels = {
 
 export default function TablesScreen() {
   const { lang, t, visit, bookings, table, setTable, now } = useApp();
+  // A tap previews a table. Only Reserve Table changes the shared draft.
+  const [choice, setChoice] = useState(table);
   const valid = validVisit(visit, now);
   const available = valid ? availableTables(visit, bookings) : [];
-  const selected = available.find(item => item.number === table);
+  const selected = available.find(item => item.number === choice);
   const date = formatDate(visit.date, lang);
   const changeVisit = () => router.dismissTo('/visit');
 
   useEffect(() => {
-    if (table !== null && !selected) setTable(null);
-  }, [table, selected, setTable]);
+    if (!selected) setChoice(null);
+  }, [selected]);
+
+  function reserve() {
+    if (!selected) return;
+    setTable(selected.number);
+    router.push('/order');
+  }
 
   return (
     <Screen title={labels.title[lang]}>
@@ -43,7 +51,7 @@ export default function TablesScreen() {
         </View>
         <Icon name="down" size={18} />
       </Pressable>
-      {valid && <FloorPlan />}
+      {valid && <FloorPlan table={choice} onSelect={setChoice} />}
       {!available.length ? (
         <>
           <Text accessibilityRole="alert" style={ui.body}>{valid ? labels.full[lang] : t('invalidVisit')}</Text>
@@ -58,7 +66,7 @@ export default function TablesScreen() {
               <Text style={ui.body}>{seatCount(lang, selected.seats)}</Text>
             </View>
           )}
-          <Button title={labels.reserve[lang]} disabled={!selected} onPress={() => router.push('/order')} />
+          <Button title={labels.reserve[lang]} disabled={!selected} onPress={reserve} />
         </>
       )}
     </Screen>

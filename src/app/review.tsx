@@ -52,8 +52,8 @@ export default function Review() {
       <VisitCard />
       <View style={ui.card}>
         {dishes.map(({ id, quantity }) => (
-          <View key={id} style={ui.row}>
-            <Text style={[ui.body, { flex: 1 }]}>{quantity} × {catalog[id].name[lang]}</Text>
+          <View key={id} style={[ui.row, { justifyContent: 'space-between', flexWrap: 'wrap' }]}>
+            <Text style={ui.body}>{quantity} × {catalog[id].name[lang]}</Text>
             <Text style={ui.body}>{money(quantity * catalog[id].price)}</Text>
           </View>
         ))}

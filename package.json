@@ -37,6 +37,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "test": "node tests/booking.test.mjs",
+    "typecheck": "tsc --noEmit",
     "lint": "expo lint"
   },
   "private": true

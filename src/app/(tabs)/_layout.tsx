@@ -26,7 +26,7 @@ export default function TabLayout() {
   return (
     <OpenMenuContext.Provider value={() => setMenuOpen(true)}>
       <Tabs aria-hidden={menuOpen}>
-        <TabSlot />
+        <TabSlot style={{ flexBasis: 0, flexShrink: 1, minHeight: 0 }} />
         <TabList accessibilityRole="tablist" style={styles.tabBar}>
           {tabs.map(({ label, href, icon, selectedIcon }) => {
             const selected = pathname === href;

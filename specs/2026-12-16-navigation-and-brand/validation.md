@@ -1,6 +1,6 @@
 # Phase 1 — Validation
 
-**Awaiting approval** · All implementation checks are pending.
+**Historical checklist** · See [the original review](../../docs/validation/2026-12-16-navigation-and-brand.md) and [current results](../../docs/validation/submission.md).
 
 After implementation, use this checklist against the [requirements](requirements.md).
 Record **Pass** or **Fail** with a short written observation for each check.

@@ -1,5 +1,5 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { arrival, bookingGroup } from '@/booking';
@@ -27,9 +27,10 @@ export default function BookingsScreen() {
   const { t, lang, bookings, now } = useApp();
   const [group, setGroup] = useState<Group>('upcoming');
 
-  useFocusEffect(useCallback(() => {
+  // Show a new reservation, but preserve the current filter on return from details.
+  useEffect(() => {
     setGroup('upcoming');
-  }, []));
+  }, [bookings.length]);
 
   const visible = bookings
     .filter(booking => bookingGroup(booking, now) === group)

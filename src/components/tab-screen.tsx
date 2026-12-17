@@ -35,10 +35,6 @@ export function Header({ title, tab, right, onBack }: HeaderProps) {
   );
 }
 
-export function TabScreen({ title }: { title: string }) {
-  return <Header tab title={title} />;
-}
-
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', padding: 10, minHeight: 78 },
   title: { flex: 1, fontSize: 26 },

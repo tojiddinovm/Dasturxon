@@ -22,16 +22,21 @@ function Carousel() {
   const [current, setCurrent] = useState(0);
   const [width, setWidth] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [crossfade, setCrossfade] = useState(true);
   const [offset] = useState(() => new Animated.Value(0));
   const stride = Math.round(width * 0.84);
 
   useEffect(() => {
     if (!autoplay || dragging || !focused) return;
-    const timer = setTimeout(() => setCurrent((current + 1) % slides.length), 3000);
+    const timer = setTimeout(() => {
+      setCrossfade(true);
+      setCurrent((current + 1) % slides.length);
+    }, 3000);
     return () => clearTimeout(timer);
   }, [current, autoplay, dragging, focused]);
 
   const pan = useMemo(() => {
+    let start = 0;
     function finish(direction: number) {
       Animated.timing(offset, {
         toValue: -direction * stride, duration: 180, useNativeDriver: Platform.OS !== 'web',
@@ -42,10 +47,20 @@ function Carousel() {
       });
     }
     return PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > Math.max(6, Math.abs(g.dy)),
-      onPanResponderGrant: () => setDragging(true),
-      onPanResponderMove: (_, g) => offset.setValue(Math.max(-stride, Math.min(stride, g.dx))),
-      onPanResponderRelease: (_, g) => finish(Math.abs(g.dx) > 32 ? -Math.sign(g.dx) : 0),
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderGrant: event => {
+        start = event.nativeEvent.pageX;
+        setCrossfade(false);
+        setDragging(true);
+      },
+      onPanResponderMove: event => {
+        const dx = event.nativeEvent.pageX - start;
+        offset.setValue(Math.max(-stride, Math.min(stride, dx)));
+      },
+      onPanResponderRelease: event => {
+        const dx = event.nativeEvent.pageX - start;
+        finish(Math.abs(dx) > 32 ? -Math.sign(dx) : 0);
+      },
       onPanResponderTerminate: () => finish(0),
     });
   }, [stride, offset]);
@@ -60,12 +75,12 @@ function Carousel() {
             outputRange: [0.78, 1, 0.78], extrapolate: 'clamp',
           });
           return (
-            <Animated.View key={position} style={[styles.slide, {
+            <Animated.View key={position} pointerEvents="none" style={[styles.slide, {
               width: stride - 10, left: (width - stride + 10) / 2 + position * stride,
               transform: [{ translateX: offset }, { scaleY: scale }],
             }]}>
-              <Image source={photos[id]} style={styles.photo} transition={dragging ? 0 : 520}
-                accessible={position === 0} accessibilityLabel={catalog[id].name[lang]} />
+              <Image source={photos[id]} style={styles.photo} transition={crossfade ? 520 : 0}
+                aria-hidden={position !== 0} accessible={position === 0} accessibilityLabel={catalog[id].name[lang]} />
             </Animated.View>
           );
         })}
@@ -73,7 +88,10 @@ function Carousel() {
       <View style={styles.pager}>
         {slides.map((id, index) => (
           <Pressable key={id} accessibilityRole="button" accessibilityLabel={catalog[id].name[lang]}
-            accessibilityState={{ selected: index === current }} onPress={() => setCurrent(index)}
+            accessibilityState={{ selected: index === current }} onPress={() => {
+              setCrossfade(true);
+              setCurrent(index);
+            }}
             style={styles.dotTarget}>
             <View style={[styles.dot, index === current && styles.current]} />
           </Pressable>
@@ -138,7 +156,7 @@ const styles = StyleSheet.create({
   slide: { position: 'absolute', height: '100%' },
   photo: { width: '100%', height: '100%', borderRadius: 25 },
   pager: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
-  dotTarget: { width: 28, height: 43, alignItems: 'center', justifyContent: 'center' },
+  dotTarget: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 9, height: 9, borderRadius: 6, backgroundColor: '#D9BBA2' },
   current: { backgroundColor: colors.burgundy, width: 11, height: 11 },
   hours: { justifyContent: 'center', flexWrap: 'wrap', gap: 8, paddingHorizontal: 10 },

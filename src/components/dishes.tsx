@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { ComponentRef, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { catalog, categories, Category, DishId, dishIds, money } from '@/catalog';
 import { Button, Icon, Screen } from '@/components/ui';
@@ -116,7 +116,9 @@ export function DishList({ mode }: { mode: 'menu' | 'favorites' | 'addMore' }) {
           </View>
           <ScrollView
             ref={filters}
-            horizontal
+            horizontal={Platform.OS !== 'web'}
+            scrollEnabled={Platform.OS !== 'web'}
+            showsHorizontalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             style={styles.filterBar}
             contentContainerStyle={styles.filters}>
@@ -172,10 +174,10 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, minHeight: 48, fontSize: 16 },
   filterBar: { flexGrow: 0, flexShrink: 0 },
-  filters: { gap: 8, paddingBottom: 2 },
+  filters: { gap: 8, paddingBottom: 2, flexDirection: 'row', flexWrap: Platform.OS === 'web' ? 'wrap' : 'nowrap' },
   chip: {
     backgroundColor: colors.peach, borderRadius: 13, minHeight: 48,
-    paddingHorizontal: 16, paddingVertical: 8, justifyContent: 'center',
+    paddingHorizontal: Platform.OS === 'web' ? 10 : 16, paddingVertical: 8, justifyContent: 'center',
   },
   chipLabel: { fontSize: 15 },
   active: { backgroundColor: colors.burgundy },
